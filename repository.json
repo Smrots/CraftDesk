@@ -64,6 +64,14 @@
       "description": "Square blocks and flicker-free row rendering",
       "bytes": 8860,
       "adler32": "4440480e"
+    },
+    {
+      "id": "cateroids",
+      "name": "Cateroids",
+      "version": "1.1.0",
+      "description": "Vector-style space arcade with buffered pixel graphics",
+      "bytes": 8248,
+      "adler32": "ee557af3"
     }
   ]
 }
