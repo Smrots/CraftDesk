@@ -56,6 +56,14 @@
       "description": "Persistent task tracking",
       "bytes": 3469,
       "adler32": "11de7de1"
+    },
+    {
+      "id": "catris",
+      "name": "Catris",
+      "version": "1.0.0",
+      "description": "Falling-block puzzle with hold and high score",
+      "bytes": 7525,
+      "adler32": "ce6d7b84"
     }
   ]
 }
