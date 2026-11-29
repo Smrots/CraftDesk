@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "id": "craftdesk",
+      "name": "CraftDesk",
+      "version": "0.3.0",
+      "description": "Desktop with Online package button",
+      "bytes": 29836,
+      "adler32": "c737c4d2"
+    },
+    {
+      "id": "craftdesk-repo",
+      "name": "Repository",
+      "version": "1.0.0",
+      "description": "Online installer and rollback",
+      "bytes": 8352,
+      "adler32": "6ae9abfd"
+    },
+    {
+      "id": "catclock",
+      "name": "Cat Clock",
+      "version": "1.1.0",
+      "description": "Animated day/night cat clock",
+      "bytes": 8788,
+      "adler32": "0a4bcf62"
+    },
+    {
+      "id": "waypoints",
+      "name": "Waypoints",
+      "version": "1.0.0",
+      "description": "Persistent locations",
+      "bytes": 2585,
+      "adler32": "5a8f4939"
+    },
+    {
+      "id": "stockwatch",
+      "name": "StockWatch",
+      "version": "1.0.0",
+      "description": "Read-only inventory monitoring",
+      "bytes": 3599,
+      "adler32": "4c049e67"
+    },
+    {
+      "id": "powerwatch",
+      "name": "PowerWatch",
+      "version": "1.0.0",
+      "description": "Read-only power monitoring",
+      "bytes": 3380,
+      "adler32": "930b5970"
+    },
+    {
+      "id": "projects",
+      "name": "Projects",
+      "version": "1.0.0",
+      "description": "Persistent task tracking",
+      "bytes": 3469,
+      "adler32": "11de7de1"
+    }
+  ]
+}
