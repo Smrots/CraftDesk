@@ -1,4 +1,4 @@
--- Catris 1.0.0 - falling-block puzzle for CC:Tweaked / CraftDesk.
+-- Catris 1.0.1 - falling-block puzzle for CC:Tweaked / CraftDesk.
 -- SPDX-License-Identifier: GPL-3.0-only
 local S=term.current()
 local C=colors
@@ -124,27 +124,78 @@ local function arm()
  if timer then os.cancelTimer(timer); timer=nil end
  if not paused and not dead then timer=os.startTimer(math.max(0.08,0.85*0.82^(level-1))) end
 end
+-- Build complete frames in memory and blit only changed rows.
+local frame,previous={},{}
+local fw,fh
+local hex={}
+for i=0,15 do hex[2^i]=string.format("%x",i) end
+local function beginFrame()
+ local w,h=S.getSize()
+ if w~=fw or h~=fh then previous={}; fw,fh=w,h end
+ frame={}
+ for y=1,h do frame[y]={string.rep(" ",w),string.rep("0",w),string.rep("f",w)} end
+end
 local function put(x,y,s,fg,bg)
- local w,h=S.getSize(); if x<1 or x>w or y<1 or y>h then return end
- S.setCursorPos(x,y); S.setTextColor(fg or C.white); S.setBackgroundColor(bg or C.black)
- S.write(tostring(s):sub(1,w-x+1))
+ if x<1 or x>fw or y<1 or y>fh then return end
+ s=tostring(s):sub(1,fw-x+1)
+ local row=frame[y]; local n=#s
+ local function splice(old,new) return old:sub(1,x-1)..new..old:sub(x+n) end
+ row[1]=splice(row[1],s)
+ row[2]=splice(row[2],string.rep(hex[fg or C.white],n))
+ row[3]=splice(row[3],string.rep(hex[bg or C.black],n))
+end
+local function present()
+ for y,row in ipairs(frame) do
+  local old=previous[y]
+  if not old or old[1]~=row[1] or old[2]~=row[2] or old[3]~=row[3] then
+   S.setCursorPos(1,y); S.blit(row[1],row[2],row[3])
+  end
+ end
+ previous=frame
+end
+-- Each CC character is 6x9 pixels, divided into 2x3 equal subpixels.
+-- Square blocks are 2x2 subpixels (or 4x4 on larger displays).
+-- Horizontal boundaries align to character columns, so each glyph
+-- contains at most two colors. The bottom-right sextant is background.
+local function sextant(x,y,a,b,c)
+ if a==b and b==c then put(x,y," ",C.white,a); return end
+ local mask=0; local fg
+ if a~=c then fg=a; mask=mask+3 end
+ if b~=c then fg=b; mask=mask+12 end
+ put(x,y,string.char(128+mask),fg,c)
+end
+local function drawBlocks(grid,width,height,x,y,scale)
+ local columns=width*scale/2
+ local rows=math.ceil(height*scale/3)
+ local function sample(col,sub)
+  local r=math.floor(sub/scale)+1
+  local v=grid[r]; return v and v[math.floor(col*2/scale)+1] or C.black
+ end
+ for r=0,rows-1 do
+  for col=0,columns-1 do
+   sextant(x+col,y+r,sample(col,r*3),sample(col,r*3+1),sample(col,r*3+2))
+  end
+ end
 end
 local function preview(id,x,y)
  if not id then put(x,y,"--",C.gray); return end
- for _,b in ipairs(shapes[id]) do put(x+b[1]*2,y+b[2],"  ",C.white,palette[id]) end
+ local grid={{},{}}
+ for _,b in ipairs(shapes[id]) do grid[b[2]+1][b[1]+1]=palette[id] end
+ drawBlocks(grid,4,2,x,y,2)
 end
 local function draw()
- local w,h=S.getSize()
- S.setBackgroundColor(C.black); S.clear(); S.setCursorBlink(false)
- if w<30 or h<13 then
-  put(1,1,"CATRIS",C.cyan); put(1,3,"Need 30x13 screen.",C.yellow); put(1,4,"Resize or Q to exit.")
-  return
+ beginFrame()
+ local w,h=fw,fh
+ if w<30 or h<16 then
+  put(1,1,"CATRIS",C.cyan); put(1,3,"Need 30x16 screen.",C.yellow); put(1,4,"Resize or Q to exit.")
+  present(); return
  end
- local compact=h<23
- local rows=compact and 10 or 20
- local scale=w>=40 and 2 or 1
- local bx=2; local by=2
- local side=bx+W*scale+3
+ local scale=(w>=40 and h>=30) and 4 or 2
+ local columns=W*scale/2
+ local rows=math.ceil(H*scale/3)
+ local bx=math.max(2,math.floor((w-(columns+23))/2)+2)
+ local by=2
+ local side=bx+columns+3
  local grid={}
  for y=1,H do
   grid[y]={}; for x=1,W do grid[y][x]=palette[board[y][x]] or C.black end
@@ -161,39 +212,30 @@ local function draw()
    if y>=1 and y<=H then grid[y][x]=palette[p.id] end
   end
  end
- put(1,1,"CATRIS 1.0",C.cyan)
- for r=1,rows do
-  local y=by+r-1
-  put(bx-1,y,"|",C.lightGray); put(bx+W*scale,y,"|",C.lightGray)
-  for x=1,W do
-   local px=bx+(x-1)*scale
-   if compact then
-    -- CC semigraphic 143: upper two subpixel rows foreground, bottom background.
-    put(px,y,string.rep(string.char(143),scale),grid[r*2-1][x],grid[r*2][x])
-   else put(px,y,string.rep(" ",scale),C.white,grid[r][x]) end
-  end
+ put(bx-1,1,"CATRIS 1.0.1",C.cyan)
+ drawBlocks(grid,W,H,bx,by,scale)
+ for r=0,rows-1 do
+  put(bx-1,by+r,"|",C.lightGray); put(bx+columns,by+r,"|",C.lightGray)
  end
- put(bx-1,by+rows,"+"..string.rep("-",W*scale).."+",C.lightGray)
+ put(bx-1,by+rows,"+"..string.rep("-",columns).."+",C.lightGray)
  put(side,2,"Score "..score,C.white); put(side,3,"Best  "..best,C.yellow)
  put(side,4,"Lines "..lines,C.lightGray); put(side,5,"Level "..level,C.lightGray)
  put(side,6,"NEXT",C.cyan); preview(nextId,side,7)
  put(side,9,"HOLD",C.cyan); preview(held,side,10)
- if h>=16 then
-  put(side,12,"Arrows: move",C.lightGray); put(side,13,"Up/Z: rotate",C.lightGray)
-  put(side,14,"Space: drop",C.lightGray); put(side,15,"C: hold",C.lightGray)
-  put(side,16,"P: pause Q: exit",C.lightGray)
- end
+ put(side,12,"Arrows: move",C.lightGray); put(side,13,"Up/Z: rotate",C.lightGray)
+ put(side,14,"Space: drop",C.lightGray); put(side,15,"C: hold",C.lightGray)
+ put(side,16,"P: pause Q: exit",C.lightGray)
  if h>=18 then put(side,18,"R: new game",C.lightGray) end
  if dead or paused then
-  local text=dead and " GAME OVER " or "  PAUSED  "
-  local x=bx+math.max(0,math.floor((W*scale-#text)/2))
+  local text=dead and "GAME OVER" or "PAUSED"
+  local x=bx+math.floor((columns-#text)/2)
   put(x,by+math.floor(rows/2),text,C.white,C.gray)
   put(side,12,dead and "Enter: restart" or "P: resume",C.yellow)
  end
- if h>=13 and compact then put(1,h,"Q Exit | P Pause | R Restart",C.cyan) end
+ present()
 end
 local function main()
- reset(); arm()
+ S.setCursorBlink(false); reset(); arm()
  while true do
   draw()
   local e,a,b=os.pullEventRaw()
@@ -201,7 +243,7 @@ local function main()
   if e=="timer" and a==timer then
    timer=nil
    if not paused and not dead then
-    local w,h=S.getSize(); if w>=30 and h>=13 then down(false) end
+    local w,h=S.getSize(); if w>=30 and h>=16 then down(false) end
    end
    arm()
   elseif e=="key" then
@@ -210,7 +252,7 @@ local function main()
    elseif a==keys.p and not b and not dead then paused=not paused; arm()
    elseif not paused and not dead then
     local w,h=S.getSize()
-    if w>=30 and h>=13 then
+    if w>=30 and h>=16 then
      if a==keys.left then shift(-1,0)
      elseif a==keys.right then shift(1,0)
      elseif a==keys.down then down(true); arm()
