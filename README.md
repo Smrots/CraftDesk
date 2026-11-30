@@ -15,7 +15,21 @@ R refreshes, I installs or replaces selected package, U updates installed catalo
 
 Each download is checked against catalogue byte size and Adler-32 and compiled without execution before installation. Adler-32 detects accidental corruption, not malicious modifications. Trust is based on HTTPS and control of this public GitHub repository. Never put GitHub credentials or private data here. The manager saves one previous file at `<filename>.cd-bak`. In the event of a crash during replacement, restore a missing file from that backup with CraftOS `copy`, e.g. `copy /craftdesk.lua.cd-bak /craftdesk.lua`. Backups and staged files are not app icons. If the repo is unavailable, use the local installer or original backups. No server tokens are needed for a public repository.
 
+## Package compatibility
+
+Most CraftDesk applications are designed for compatible CC:Tweaked installations, but some need particular peripherals, server permissions or external services.
+
+### CatDairy 1.0.0 — mod-specific automation
+
+- **Tested modpack:** FTB Evolution 2 (live multiplayer server).
+- **Required mods:** CC:Tweaked and Pantry for Blockheads.
+- **Required equipment:** Advanced Turtle, Artisan Press from Pantry for Blockheads, one cow, one reusable empty bucket and an inventory barrel. A Sophisticated Storage barrel was used in the tested setup.
+- **Layout:** On first launch, face the turtle toward the press; the cow must be to its left and the barrel directly opposite the press.
+- **Compatibility:** CatDairy expects the cheese item `pantryforblockheads:cheese` and a press that supports inventory listing, milk insertion and output extraction through CC:Tweaked. Other modpacks with compatible versions of these mods may work but have not been verified. It is not a standalone CC:Tweaked-only application.
+
+No movement fuel is required. To start on boot, run CatDairy from the turtle's `startup.lua` using its actual installed path (the repository installer uses `/craftdesk-apps/catdairy.lua`).
+
 ## Publishing updates
 Maintain the existing paths and update `repository.json` for every change. `python3 generate_catalogue.py` recalculates byte counts and checksums; edit version and description manually first. Commit the source and catalogue together. Do not commit personal saves or settings.
 
-Tested using Lua 5.4 syntax checks and a simulated installer filesystem/HTTP source, not yet tested on a live Minecraft server. CC:Tweaked's runtime differs from standard Lua; in-game verification remains necessary.
+The original core and installer were validated using Lua 5.4 syntax checks and a simulated installer filesystem/HTTP source. CC:Tweaked's runtime differs from standard Lua; live compatibility depends on the package and installation. CatDairy and CatMusic 0.1.1 have been reported working in-game on FTB Evolution 2.
