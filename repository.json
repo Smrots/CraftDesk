@@ -72,6 +72,14 @@
       "description": "Vector-style space arcade with buffered pixel graphics",
       "bytes": 8248,
       "adler32": "ee557af3"
+    },
+    {
+      "id": "catdairy",
+      "name": "CatDairy",
+      "version": "1.0.0",
+      "description": "Advanced Turtle cheese production (Pantry for Blockheads)",
+      "bytes": 7050,
+      "adler32": "4adee40b"
     }
   ]
 }
