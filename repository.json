@@ -80,6 +80,14 @@
       "description": "Advanced Turtle cheese production (Pantry for Blockheads)",
       "bytes": 7050,
       "adler32": "4adee40b"
+    },
+    {
+      "id": "catmusic",
+      "name": "CatMusic",
+      "version": "0.1.1",
+      "description": "YouTube URL and playlist player with saved favourites",
+      "bytes": 16628,
+      "adler32": "68374bae"
     }
   ]
 }
