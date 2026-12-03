@@ -4,18 +4,18 @@
     {
       "id": "craftdesk",
       "name": "CraftDesk",
-      "version": "0.3.0",
-      "description": "Desktop with Online package button",
-      "bytes": 29836,
-      "adler32": "c737c4d2"
+      "version": "0.4.0",
+      "description": "Distinct app icons, safer Notes saves",
+      "bytes": 31364,
+      "adler32": "481d9e79"
     },
     {
       "id": "craftdesk-repo",
       "name": "Repository",
-      "version": "1.0.0",
-      "description": "Online installer and rollback",
-      "bytes": 8352,
-      "adler32": "6ae9abfd"
+      "version": "1.0.1",
+      "description": "Cached checksums and recovery status",
+      "bytes": 8527,
+      "adler32": "d5cfe8d9"
     },
     {
       "id": "catclock",
@@ -28,34 +28,34 @@
     {
       "id": "waypoints",
       "name": "Waypoints",
-      "version": "1.0.0",
-      "description": "Persistent locations",
-      "bytes": 2585,
-      "adler32": "5a8f4939"
+      "version": "1.1.0",
+      "description": "Search, edit, optional GPS and backups",
+      "bytes": 4295,
+      "adler32": "65486d4f"
     },
     {
       "id": "stockwatch",
       "name": "StockWatch",
-      "version": "1.0.0",
-      "description": "Read-only inventory monitoring",
-      "bytes": 3599,
-      "adler32": "4c049e67"
+      "version": "1.1.0",
+      "description": "Totals, filters, stock alerts, labels and refresh controls",
+      "bytes": 7483,
+      "adler32": "070ba9d1"
     },
     {
       "id": "powerwatch",
       "name": "PowerWatch",
-      "version": "1.0.0",
-      "description": "Read-only power monitoring",
-      "bytes": 3380,
-      "adler32": "930b5970"
+      "version": "1.1.0",
+      "description": "Energy rates, warnings and time estimates",
+      "bytes": 4355,
+      "adler32": "52e48fa6"
     },
     {
       "id": "projects",
       "name": "Projects",
-      "version": "1.0.0",
-      "description": "Persistent task tracking",
-      "bytes": 3469,
-      "adler32": "11de7de1"
+      "version": "1.1.0",
+      "description": "Named project groups and editable tasks",
+      "bytes": 4257,
+      "adler32": "5f9984ae"
     },
     {
       "id": "catris",
@@ -68,26 +68,66 @@
     {
       "id": "cateroids",
       "name": "Cateroids",
-      "version": "1.1.0",
-      "description": "Vector-style space arcade with buffered pixel graphics",
-      "bytes": 8248,
-      "adler32": "ee557af3"
+      "version": "1.1.1",
+      "description": "Correct playfield resizing",
+      "bytes": 8302,
+      "adler32": "f7cb8e63"
     },
     {
       "id": "catdairy",
       "name": "CatDairy",
-      "version": "1.0.0",
-      "description": "Needs Pantry for Blockheads; FTB Evo 2 tested",
-      "bytes": 7050,
-      "adler32": "4adee40b"
+      "version": "1.1.0",
+      "description": "Press stall diagnostics; Pantry required",
+      "bytes": 7608,
+      "adler32": "1992939c"
     },
     {
       "id": "catmusic",
       "name": "CatMusic",
-      "version": "0.1.1",
-      "description": "YouTube URL and playlist player with saved favourites",
-      "bytes": 16628,
-      "adler32": "68374bae"
+      "version": "0.2.0",
+      "description": "Saved queues, settings and playlists",
+      "bytes": 20591,
+      "adler32": "8fbf8301"
+    },
+    {
+      "id": "catcontrol",
+      "name": "CatControl",
+      "version": "1.0.0",
+      "description": "Local redstone dashboard, analog and pulses",
+      "bytes": 4551,
+      "adler32": "5961ecef"
+    },
+    {
+      "id": "catcraft",
+      "name": "CatCraft",
+      "version": "1.0.0",
+      "description": "Material checklist and inventory comparison",
+      "bytes": 5337,
+      "adler32": "6b73ecd1"
+    },
+    {
+      "id": "catpaint",
+      "name": "CatPaint",
+      "version": "1.0.0",
+      "description": "16-colour NFP pixel editor",
+      "bytes": 5779,
+      "adler32": "b451556f"
+    },
+    {
+      "id": "catlink",
+      "name": "CatLink",
+      "version": "1.0.0",
+      "description": "Direct unencrypted Rednet messaging",
+      "bytes": 4026,
+      "adler32": "b48b2fa7"
+    },
+    {
+      "id": "catinvaders",
+      "name": "CatInvaders",
+      "version": "1.0.0",
+      "description": "Retro arcade shooter with buffered rows",
+      "bytes": 5136,
+      "adler32": "5eb38758"
     }
   ]
 }

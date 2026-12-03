@@ -1,4 +1,4 @@
--- Cateroids 1.1.0 - vector-style arcade game for CC:Tweaked.
+-- Cateroids 1.1.1 - vector-style arcade game for CC:Tweaked.
 -- SPDX-License-Identifier: GPL-3.0-only
 local S=term.current()
 local C=colors
@@ -18,7 +18,7 @@ local function save()
 end
 
 -- Fixed-step simulation. A subpixel is square on the CC terminal.
-local W,H,tw,th
+local W,H,tw,th,layoutW,layoutH
 local ship,rocks,shots,particles,score,lives,wave,shield,cool,paused,dead
 local held={}
 local function wrap(v,n) return v%n end
@@ -213,15 +213,17 @@ end
 local function layout()
  local w,h=S.getSize()
  if w<30 or h<12 then return false end
- if w~=tw or h~=th or not ship then
+ if w~=layoutW or h~=layoutH or not ship then
   local oldW,oldH=W,H
-  tw,th=w,h; W=w*2; H=(h-3)*3; previous={}
+  tw,th=w,h; layoutW,layoutH=w,h; W=w*2; H=(h-3)*3; previous={}
   if not ship then reset()
   elseif oldW and oldH then
    local function resize(p) p.x=wrap(p.x*W/oldW,W); p.y=wrap(p.y*H/oldH,H) end
    resize(ship)
    for _,list in ipairs({rocks,shots,particles}) do for _,p in ipairs(list) do resize(p) end end
   end
+ else
+  tw,th=w,h
  end
  return true
 end
@@ -237,14 +239,14 @@ local function main()
   if e=="terminate" or (e=="key" and (a==keys.q or a==keys.escape)) then break end
   if e=="timer" and a==timer then
    timer=nil
-   if layout() then tick(); draw() end
+   if layout() then tick() end; draw()
    arm()
   elseif e=="key" then
    if a==keys.p and not b and ship and not dead then paused=not paused; held={}; if layout() then draw() end
    elseif a==keys.r and not b and layout() then save(); reset(); draw()
    elseif not paused and not dead then held[a]=true end
   elseif e=="key_up" then held[a]=nil
-  elseif e=="term_resize" then previous={}; if layout() then draw() end end
+  elseif e=="term_resize" then previous={}; layout(); draw() end
  end
 end
 local ok,err=pcall(main)

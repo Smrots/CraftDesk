@@ -1,4 +1,4 @@
--- CatMusic 0.1.1 - CC:Tweaked music player
+-- CatMusic 0.2.0 - CC:Tweaked music player
 -- Adapted from ComputerCraft Streaming Music by Terren Gurule.
 -- https://github.com/terreng/computercraft-streaming-music
 -- Original MIT license:
@@ -22,6 +22,26 @@
 local argv = {...}
 local API = "https://ipod-2to6magyna-uc.a.run.app/?v=2.1&"
 local SAVE = "/catmusic-favourites.json"
+local SESSION="/catmusic-session.json"
+local function safeWrite(path, value)
+  return pcall(function()
+    local dir=fs.getDir(path)
+    if dir~="" and not fs.exists(dir) then fs.makeDir(dir) end
+    local tmp,bak=path..".tmp",path..".bak"
+    local f=assert(fs.open(tmp,"w"))
+    local ok,err=pcall(f.write,value); f.close(); if not ok then error(err,0) end
+    if fs.exists(path) then
+      if fs.exists(bak) then fs.delete(bak) end
+      fs.move(path,bak)
+    end
+    local moved,why=pcall(fs.move,tmp,path)
+    if not moved then
+      if fs.exists(bak) and not fs.exists(path) then pcall(fs.copy,bak,path) end
+      error(why,0)
+    end
+  end)
+end
+
 local makeDecoder = require("cc.audio.dfpwm").make_decoder
 local speakers = {peripheral.find("speaker")}
 if #speakers == 0 then error("Attach a ComputerCraft speaker first.", 0) end
@@ -40,19 +60,40 @@ local pending, hit = {},{}
 local samples = 0
 local function close(h) if h then pcall(h.close) end end
 local function readSaved()
-  if not fs.exists(SAVE) then return end
-  local f=fs.open(SAVE,"r"); if not f then return end
+  local path=fs.exists(SAVE) and SAVE or SAVE..".bak"
+  if not fs.exists(path) then return end
+  local f=fs.open(path,"r"); if not f then return end
   local raw=f.readAll(); f.close()
   local ok,t=pcall(textutils.unserializeJSON,raw)
-  if ok and type(t)=="table" then saved=t end
+  if ok and type(t)=="table" then for _,v in ipairs(t) do if type(v)=="table" and (type(v.id)=="string" or type(v.id)=="number") then saved[#saved+1]=v end end end
 end
 local function saveSaved()
-  local f=fs.open(SAVE,"w"); if not f then return false end
-  local ok=pcall(f.write,textutils.serializeJSON(saved)); f.close(); return ok
+  return safeWrite(SAVE,textutils.serializeJSON(saved))
 end
 readSaved()
 local function valid(t)
   return type(t)=="table" and (type(t.id)=="string" or type(t.id)=="number")
+end
+local function restoreSession()
+  local path=fs.exists(SESSION) and SESSION or SESSION..".bak"
+  if not fs.exists(path) then return end
+  local f=fs.open(path,"r"); if not f then return end
+  local raw=f.readAll(); f.close()
+  local ok,data=pcall(textutils.unserializeJSON,raw)
+  if not ok or type(data)~="table" then return end
+  if type(data.queue)=="table" then for _,v in ipairs(data.queue) do if valid(v) then queue[#queue+1]=v end end end
+  if valid(data.current) then current=data.current; status="Restored; Play to restart" end
+  if type(data.volume)=="number" and data.volume>=0 and data.volume<=3 then volume=data.volume end
+  if data.repeatMode==0 or data.repeatMode==1 or data.repeatMode==2 then repeatMode=data.repeatMode end
+end
+restoreSession()
+local lastSession
+local sessionError=false
+local function persist()
+  local ok,raw=pcall(textutils.serializeJSON,{queue=queue,current=current,volume=volume,repeatMode=repeatMode})
+  if ok and raw~=lastSession then
+    if safeWrite(SESSION,raw) then lastSession=raw; sessionError=false else sessionError=true end
+  end
 end
 local function title(t) return tostring(t and t.name or "Untitled") end
 local function artist(t) return tostring(t and t.artist or "") end
@@ -141,19 +182,39 @@ local function enqueue(first)
   searchStatus="Added "..#a.." track(s)"; status="Queued "..#a.." track(s)"
 end
 local function favourite()
+  local previousCount=#saved
   local t=page==1 and current or chosen(); if not t then return end
   for _,v in ipairs(tracks(t)) do
     local exists=false
     for _,old in ipairs(saved) do if tostring(old.id)==tostring(v.id) then exists=true; break end end
     if not exists then saved[#saved+1]={id=v.id,name=title(v),artist=artist(v)} end
   end
-  if saveSaved() then status="Saved favourite(s)"; searchStatus="Saved favourite(s)" else status="Could not save favourites" end
+  if saveSaved() then status="Saved favourite(s)"; searchStatus="Saved favourite(s)" else while #saved>previousCount do table.remove(saved) end; status="Could not save favourites" end
+end
+local naming=false
+local ignoreNameChar=false
+local playlistName=""
+local function saveQueue(name)
+  local a={}
+  if current then a[#a+1]=current end
+  for _,v in ipairs(queue) do a[#a+1]=v end
+  if #a==0 then status="Queue empty"; return end
+  local id="local:"..tostring(os.epoch("utc"))
+  saved[#saved+1]={id=id,name=name~="" and name or ("Queue "..os.day().." "..textutils.formatTime(os.time(),true)),type="playlist",playlist_items=a}
+  if saveSaved() then status="Playlist saved"; page=4; selected[4]=#saved else table.remove(saved); status="Save failed" end
+end
+local function beginQueueName() naming=true; playlistName=''; ignoreNameChar=false end
+local function reorder(delta)
+  if page~=3 then return end
+  local i=selected[3]; local j=i+delta
+  if queue[i] and queue[j] then queue[i],queue[j]=queue[j],queue[i]; selected[3]=j end
 end
 local function removeChoice()
   if page~=3 and page~=4 then return end
   local a=listFor(); if not a[selected[page]] then return end
-  table.remove(a,selected[page]); selected[page]=math.max(1,math.min(selected[page],#a))
-  if page==4 then saveSaved() end
+  local i=selected[page]; local old=table.remove(a,i)
+  if page==4 and not saveSaved() then table.insert(a,i,old); status='Could not save removal'; return end
+  selected[page]=math.max(1,math.min(i,#a))
 end
 local function changePage(p) page=p; editing=false end
 local function startEdit() page=2; editing=true; query="" end
@@ -176,7 +237,7 @@ local function draw()
   local tabs={"Play","Find","Queue","Saved"}
   local x=1
   for i,name in ipairs(tabs) do local p=i; button(x,1,name,function() changePage(p) end,page==p); x=x+#name+2 end
-  label(2,2,"CATMUSIC / 0.1.1",C.lime)
+  label(2,2,"CATMUSIC / 0.2.0",C.lime)
   if page==1 then
     label(2,4,current and title(current) or "Nothing playing",C.white)
     label(2,5,artist(current),C.lightGray)
@@ -216,11 +277,12 @@ local function draw()
     if #list==0 then label(2,6,page==2 and "No results yet" or "Nothing here yet",C.lightGray) end
     label(2,H-3,#list>0 and string.format("%d/%d  Up/Down",selected[page],#list) or "",C.gray)
     button(1,H-2,"Play",playChoice,true)
-    if page==3 then button(7,H-2,"Remove",removeChoice)
+    if page==3 then button(7,H-2,"Remove",removeChoice); button(16,H-2,"Save",beginQueueName)
     else button(7,H-2,"Add",function() enqueue(false) end); button(12,H-2,"Next",function() enqueue(true) end); button(18,H-2,page==4 and "Del" or "Save",page==4 and removeChoice or favourite) end
-    label(2,H-1,page==2 and "S search | Enter play" or "Enter play | D remove",C.gray)
+    label(2,H-1,page==2 and "S search | Enter play" or page==3 and "L save | [ ] reorder" or "Enter play | D remove",C.gray)
   end
-  line(H,C.gray); label(2,H,"1-4 tabs  Q quit",C.white,C.gray)
+  line(H,C.gray); label(2,H,sessionError and "Session save failed" or "1-4 tabs  Q quit",sessionError and C.orange or C.white,C.gray)
+  if naming then line(H-1,C.gray); label(1,H-1,"Name: "..playlistName:sub(-math.max(1,W-6)),C.white,C.gray); term.setCursorPos(math.min(W,7+#playlistName),H-1); term.setCursorBlink(true) end
   if editing then term.setBackgroundColor(C.gray); term.setTextColor(C.white); term.setCursorPos(math.min(W,2+#query:sub(-math.max(1,W-3))),3); term.setCursorBlink(true) end
   term.redirect(parent); canvas.setVisible(true); canvas.setVisible(false)
 end
@@ -305,6 +367,14 @@ local function main()
       if a==searchURL then searchURL=nil; searchStatus="Search failed: "..tostring(b) end
       if a==audioURL then stopStream(true); active=false; status="Audio failed: "..tostring(b) end
     elseif e=="speaker_audio_empty" then pump()
+    elseif naming then
+      if e=="char" then if not (ignoreNameChar and a:lower()=="l") then playlistName=(playlistName..a):sub(1,60) end; ignoreNameChar=false
+      elseif e=="paste" then playlistName=(playlistName..a:gsub("[%c]"," ")):sub(1,60)
+      elseif e=="key" then
+        if a==keys.enter then naming=false; saveQueue(playlistName)
+        elseif a==keys.escape then naming=false
+        elseif a==keys.backspace then playlistName=playlistName:sub(1,-2) end
+      end
     elseif editing then
       if e=="char" then
         if not (ignoreSearchChar and a:lower()=="s") then query=(query..a):sub(1,4096) end
@@ -330,12 +400,17 @@ local function main()
       elseif a==keys.n and (page==2 or page==4) then enqueue(true)
       elseif a==keys.f then favourite()
       elseif a==keys.d then removeChoice()
+      elseif a==keys.l and page==3 then beginQueueName(); ignoreNameChar=true
+      elseif a==keys.leftBracket then reorder(-1)
+      elseif a==keys.rightBracket then reorder(1)
       elseif a==keys.minus then vol(-0.15) elseif a==keys.equals then vol(0.15) end
     end
+    if e=="key" or e=="mouse_click" or e=="http_success" or e=="http_failure" or e=="speaker_audio_empty" then persist() end
     if running then draw() end
   end
 end
 local ok,err=pcall(main)
+persist()
 stopStream(true)
 term.redirect(parent)
 term.setCursorBlink(false); term.setBackgroundColor(C.black); term.setTextColor(C.white); term.clear(); term.setCursorPos(1,1)

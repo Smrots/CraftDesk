@@ -1,7 +1,7 @@
--- CraftDesk 0.3.0 | CC: Tweaked Advanced Computer
+-- CraftDesk 0.4.0 | CC: Tweaked Advanced Computer
 -- Import into the computer, then run: craftdesk
 -- Cat Clock is optional; keep /catclock.lua alongside this program.
-local VERSION = "0.3.0"
+local VERSION = "0.4.0"
 local screen = term.current()
 if not screen.isColor() then print("CraftDesk needs an Advanced Computer."); return end
 local C = colors
@@ -14,19 +14,31 @@ local themes = {
 local dataDir = "/craftdesk-data"
 local notePath, themePath = dataDir.."/notes.txt", dataDir.."/theme.txt"
 local function loadText(path, limit)
+  if not fs.exists(path) and fs.exists(path..".bak") then path=path..".bak" end
   if not fs.exists(path) or fs.isDir(path) then return nil end
   local f = fs.open(path,"r"); if not f then return nil end
   local ok, value = pcall(function() return limit and f.read(limit) or f.readAll() end)
   f.close(); if ok then return value end
 end
-local function saveText(path, value)
-  local ok, err = pcall(function()
-    if not fs.exists(dataDir) then fs.makeDir(dataDir) end
-    local f, why = fs.open(path,"w"); if not f then error(why or "Cannot write file") end
-    local wrote, reason = pcall(f.write,value); f.close(); if not wrote then error(reason) end
+local function safeWrite(path, value)
+  return pcall(function()
+    local dir=fs.getDir(path)
+    if dir~="" and not fs.exists(dir) then fs.makeDir(dir) end
+    local tmp,bak=path..".tmp",path..".bak"
+    local f=assert(fs.open(tmp,"w"))
+    local ok,err=pcall(f.write,value); f.close(); if not ok then error(err,0) end
+    if fs.exists(path) then
+      if fs.exists(bak) then fs.delete(bak) end
+      fs.move(path,bak)
+    end
+    local moved,why=pcall(fs.move,tmp,path)
+    if not moved then
+      if fs.exists(bak) and not fs.exists(path) then pcall(fs.copy,bak,path) end
+      error(why,0)
+    end
   end)
-  return ok, err
 end
+local saveText = safeWrite
 local themeIndex = tonumber(loadText(themePath,16)) or 1
 if not themes[themeIndex] then themeIndex=1 end
 local T = themes[themeIndex]
@@ -172,6 +184,22 @@ local apps={
   {name="System",icon={"+----+","| [] |","+----+"},color=C.cyan,action=function() switch("system") end},
 }
 local builtinCount=#apps
+-- Built-in metadata is optional; unknown apps retain generic icons.
+local metadata={
+ waypoints={"Waypoints",C.yellow,{"  /\\  "," (  ) ","  \\/  "}},
+ stockwatch={"StockWatch",C.lime,{" ____ ","|[][]|","|____|"}},
+ powerwatch={"PowerWatch",C.orange,{"  /|  "," /_|  ","  /   "}},
+ projects={"Projects",C.lightBlue,{"+---+","|x =|","+---+"}},
+ catris={"Catris",C.purple,{" ##  ","  ## "," ### "}},
+ cateroids={"Cateroids",C.white,{"  /\\  "," /__\\ ","  ^^  "}},
+ catdairy={"CatDairy",C.yellow,{" /--\\ ","|MOO |","\\____/"}},
+ catmusic={"CatMusic",C.magenta,{"  _/| "," /  | "," O  O "}},
+ catcontrol={"CatControl",C.red,{"+---+","|o I|","+---+"}},
+ catcraft={"CatCraft",C.brown,{" ____ ","|_||_|","|____|"}},
+ catpaint={"CatPaint",C.pink,{" .::. "," :##: ","  :   "}},
+ catlink={"CatLink",C.cyan,{"o---o","  |  ","  o  "}},
+ catinvaders={"CatInvaders",C.lime,{" / \\ ","[o o]","/|_|\\ "}},
+}
 local function refreshPackages()
   local list={}
   if fs.exists(appDir) and fs.isDir(appDir) then
@@ -184,7 +212,8 @@ local function refreshPackages()
   for _,name in ipairs(list) do
     local path=fs.combine(appDir,name)
     local label=name:sub(1,-5):gsub("[_%-]"," ")
-    apps[#apps+1]={name=label,icon={"+----+","|APP |","+----+"},color=C.magenta,action=function() external("/"..path:gsub("^/+","")) end}
+    local m=metadata[name:sub(1,-5):lower()]
+    apps[#apps+1]={name=m and m[1] or label,icon=m and m[3] or {"+----+","|APP |","+----+"},color=m and m[2] or C.magenta,action=function() external("/"..path:gsub("^/+","")) end}
   end
   packageIndex=clamp(packageIndex,1,#list); selectedApp=clamp(selectedApp,1,#apps)
 end
@@ -524,8 +553,8 @@ local function dispatch(event,a,b,c)
       selectedApp=clamp(selectedApp,1,#apps); desktopPage=math.floor((selectedApp-1)/per)+1
     elseif view=="files" then
       if a==keys.up then fileIndex=clamp(fileIndex-1,1,#entries) elseif a==keys.down then fileIndex=clamp(fileIndex+1,1,#entries)
-      elseif a==keys.enter then filesOpen() elseif a==keys.backspace then parentDir() end
-    elseif view=="preview" then if a==keys.up then previewTop=previewTop-1 elseif a==keys.down then previewTop=previewTop+1 end
+      elseif a==keys.enter then filesOpen() elseif a==keys.backspace then parentDir() elseif a==keys.f5 then refreshFiles() end
+    elseif view=="preview" then if a==keys.up then previewTop=previewTop-1 elseif a==keys.down then previewTop=previewTop+1 elseif a==keys.pageUp then previewTop=previewTop-math.max(1,h-6) elseif a==keys.pageDown then previewTop=previewTop+math.max(1,h-6) end
     elseif view=="notes" then noteKey(a)
     elseif view=="imports" then
       if a==keys.up then importIndex=clamp(importIndex-1,1,#importFiles)

@@ -1,4 +1,4 @@
--- CraftDesk online package manager 1.0.0, CC:Tweaked
+-- CraftDesk online package manager 1.0.1, CC:Tweaked
 -- Only downloads from the configured public repository. No tokens needed.
 local BASE = 'https://raw.githubusercontent.com/Smrots/CraftDesk/main/'
 local C=colors
@@ -41,6 +41,7 @@ local function target(id)
   if id=='craftdesk-repo' then return '/craftdesk-repo.lua','craftdesk-repo.lua' end
   return '/craftdesk-apps/'..id..'.lua','packages/'..id..'.lua'
 end
+local states={}
 local function refresh()
   local raw=get('repository.json',24000)
   local data=textutils.unserializeJSON(raw)
@@ -54,12 +55,13 @@ local function refresh()
     local dest,url=target(p.id); p.dest=dest; p.url=url; seen[p.id]=true; new[#new+1]=p
   end
   if #new==0 or #new>100 then error('Invalid package count',0) end
-  entries=new; idx=math.min(idx,#entries); top=1; message='Catalogue refreshed'
+  states={}; entries=new; idx=math.min(idx,#entries); top=1; message='Catalogue refreshed'
 end
 local function current(p)
-  local s=read(p.dest); if not s then return 'New' end
-  if #s==p.bytes and check(s)==p.adler32 then return 'Current' end
-  return 'Different'
+  if states[p.id] then return states[p.id] end
+  local s=read(p.dest)
+  local state=not s and (fs.exists(p.dest..'.cd-bak') and 'Recover' or 'New') or ((#s==p.bytes and check(s)==p.adler32) and 'Current' or 'Different')
+  states[p.id]=state; return state
 end
 local function validate(s,p)
   if #s~=p.bytes or check(s)~=p.adler32 then error('Size/checksum mismatch',0) end
@@ -89,14 +91,14 @@ local function replace(p,s)
 end
 local function install(p)
   if current(p)=='Current' then return false end
-  local s=get(p.url,p.bytes); validate(s,p); replace(p,s); return true
+  local s=get(p.url,p.bytes); validate(s,p); replace(p,s); states[p.id]=nil; return true
 end
 local function rollback(p)
   local bak=p.dest..'.cd-bak'; local s=read(bak)
   if not s then error('No previous copy',0) end
   local f,e=load(s,'@rollback','t'); if not f then error(e,0) end
   if not fs.exists(p.dest) then fs.copy(bak,p.dest) else replace(p,s) end
-  message='Restored '..p.name..'; restart if running'
+  states[p.id]=nil; message='Restored '..p.name..'; restart if running'
 end
 local function safe(fn)
   local ok,e=pcall(fn); if not ok then message=tostring(e) end

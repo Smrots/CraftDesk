@@ -1,5 +1,5 @@
 # CraftDesk
-A Lua desktop for CC: Tweaked Advanced Computers. Repository release: CraftDesk 0.3.0 and Repository 1.0.0.
+A Lua desktop for CC: Tweaked Advanced Computers. Repository release: CraftDesk 0.4.0 and Repository 1.0.1.
 
 ## Install on an existing CraftDesk computer
 In CraftOS (exit CraftDesk first), run:
@@ -19,7 +19,7 @@ Each download is checked against catalogue byte size and Adler-32 and compiled w
 
 Most CraftDesk applications are designed for compatible CC:Tweaked installations, but some need particular peripherals, server permissions or external services.
 
-### CatDairy 1.0.0 — mod-specific automation
+### CatDairy 1.1.0 — mod-specific automation
 
 - **Tested modpack:** FTB Evolution 2 (live multiplayer server).
 - **Required mods:** CC:Tweaked and Pantry for Blockheads.
@@ -33,3 +33,23 @@ No movement fuel is required. To start on boot, run CatDairy from the turtle's `
 Maintain the existing paths and update `repository.json` for every change. `python3 generate_catalogue.py` recalculates byte counts and checksums; edit version and description manually first. Commit the source and catalogue together. Do not commit personal saves or settings.
 
 The original core and installer were validated using Lua 5.4 syntax checks and a simulated installer filesystem/HTTP source. CC:Tweaked's runtime differs from standard Lua; live compatibility depends on the package and installation. CatDairy and CatMusic 0.1.1 have been reported working in-game on FTB Evolution 2.
+
+## December refinements
+- Waypoints: edit, search, optional GPS (requires working CC GPS hosts), and recoverable saves; the dimension is still entered manually.
+- StockWatch: T toggles combined/per-device view, F filters item IDs, L labels a peripheral, M sets a low-stock threshold, +/- adjusts refresh seconds. Settings persist locally. Totals count each visible inventory; overlapping storage interfaces can double-count.
+- PowerWatch: successive stored-energy samples show estimated net FE/s and time to full/empty, assuming a constant rate.
+- Projects: G switches or creates a named project group; existing tasks migrate to General, E edits a task.
+- CatMusic: saves session queue, current track, volume and repeat mode locally. L on Queue saves the current track and queued tracks as a named playlist (blank name uses an in-game timestamp) in Saved; [ and ] reorder queued tracks. Playback resumes from the beginning, not a saved timestamp. Requires a speaker, HTTP and the existing third-party conversion endpoint (no user-hosted companion required). The external service may become unavailable.
+- CatDairy: optional timeout argument in seconds (default 120); reports a stalled press without submitting extra milk or abandoning a potentially processing batch.
+- Repository: Recover means a previous copy exists but the installed file is missing. Use B to restore; refresh after manual file edits.
+
+## New standalone packages
+- CatControl: six local redstone sides, live input/output levels, named controls, explicit output changes, one-second pulses that restore the previous level on normal exit. Latched outputs stay set after exit; abrupt shutdown cannot guarantee pulse restoration.
+- CatCraft: one editable material checklist with exact item IDs and inventory scan comparison. It assumes stack sizes of 64 for estimates; overlapping inventory views may double-count. No crafting or item movement.
+- CatPaint: 16x12 local pixel art with all 16 colours, eraser, flood fill, undo, and NFP import/export in /craftdesk-data. Minimum 22x18 display.
+- CatLink: direct text messages and peer discovery over an attached CC:Tweaked modem. Broadcast or targeted computer IDs; messages are unencrypted, unauthenticated and delivery is unconfirmed. No external service. Both peers need to run CatLink; range and chunk loading apply.
+- CatInvaders: keyboard-operated retro shooter with waves, destructible shields, lives, local high score and buffered rows. Minimum 30x18 display. A change to valid playfield dimensions restarts the game.
+
+All five new packages require only CC:Tweaked and an appropriate colour terminal; CatLink needs a modem and CatCraft needs accessible inventory peripherals for stock scanning. No additional mods or external services are required.
+
+Run `python3 verify_catalogue.py` with Lua 5.4 installed to check the package catalogue and Lua syntax before publishing. This is not a substitute for CC:Tweaked runtime tests.
