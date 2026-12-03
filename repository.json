@@ -88,6 +88,46 @@
       "description": "Saved queues, settings and playlists",
       "bytes": 19346,
       "adler32": "9151de09"
+    },
+    {
+      "id": "catcontrol",
+      "name": "CatControl",
+      "version": "1.0.0",
+      "description": "Local redstone dashboard, analog and pulses",
+      "bytes": 4388,
+      "adler32": "b143ba56"
+    },
+    {
+      "id": "catcraft",
+      "name": "CatCraft",
+      "version": "1.0.0",
+      "description": "Material checklist and inventory comparison",
+      "bytes": 5143,
+      "adler32": "ded7b0a8"
+    },
+    {
+      "id": "catpaint",
+      "name": "CatPaint",
+      "version": "1.0.0",
+      "description": "16-colour NFP pixel editor",
+      "bytes": 5523,
+      "adler32": "4c16059e"
+    },
+    {
+      "id": "catlink",
+      "name": "CatLink",
+      "version": "1.0.0",
+      "description": "Direct unencrypted Rednet messaging",
+      "bytes": 4026,
+      "adler32": "b48b2fa7"
+    },
+    {
+      "id": "catinvaders",
+      "name": "CatInvaders",
+      "version": "1.0.0",
+      "description": "Retro arcade shooter with buffered rows",
+      "bytes": 5114,
+      "adler32": "9de87ffb"
     }
   ]
 }

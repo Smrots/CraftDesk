@@ -42,3 +42,12 @@ The original core and installer were validated using Lua 5.4 syntax checks and a
 - CatMusic: saves session queue, current track, volume and repeat mode locally. L on Queue saves the current track and queued tracks as a timestamp-named playlist in Saved; [ and ] reorder queued tracks. Playback resumes from the beginning, not a saved timestamp. Requires a speaker, HTTP and the existing third-party conversion endpoint (no user-hosted companion required). The external service may become unavailable.
 - CatDairy: optional timeout argument in seconds (default 120); reports a stalled press without submitting extra milk or abandoning a potentially processing batch.
 - Repository: Recover means a previous copy exists but the installed file is missing. Use B to restore; refresh after manual file edits.
+
+## New standalone packages
+- CatControl: six local redstone sides, live input/output levels, named controls, explicit output changes, one-second pulses that restore the previous level on normal exit. Latched outputs stay set after exit; abrupt shutdown cannot guarantee pulse restoration.
+- CatCraft: one editable material checklist with exact item IDs and inventory scan comparison. It assumes stack sizes of 64 for estimates; overlapping inventory views may double-count. No crafting or item movement.
+- CatPaint: 16x12 local pixel art with all 16 colours, eraser, flood fill, undo, and NFP import/export in /craftdesk-data. Minimum 22x18 display.
+- CatLink: direct text messages and peer discovery over an attached CC:Tweaked modem. Broadcast or targeted computer IDs; messages are unencrypted, unauthenticated and delivery is unconfirmed. No external service. Both peers need to run CatLink; range and chunk loading apply.
+- CatInvaders: keyboard-operated retro shooter with waves, destructible shields, lives, local high score and buffered rows. Minimum 30x18 display. A change to valid playfield dimensions restarts the game.
+
+All five new packages require only CC:Tweaked and an appropriate colour terminal; CatLink needs a modem and CatCraft needs accessible inventory peripherals for stock scanning. No additional mods or external services are required.
