@@ -53,3 +53,5 @@ The original core and installer were validated using Lua 5.4 syntax checks and a
 All five new packages require only CC:Tweaked and an appropriate colour terminal; CatLink needs a modem and CatCraft needs accessible inventory peripherals for stock scanning. No additional mods or external services are required.
 
 Run `python3 verify_catalogue.py` with Lua 5.4 installed to check the package catalogue and Lua syntax before publishing. This is not a substitute for CC:Tweaked runtime tests.
+
+CatLink 1.0.1 opens in offline mode if no modem is available. Attach a modem or press R to retry discovery. Network errors are displayed without exiting the application.
