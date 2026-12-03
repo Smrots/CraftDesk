@@ -38,16 +38,16 @@
       "name": "StockWatch",
       "version": "1.1.0",
       "description": "Totals, filters, stock alerts, labels and refresh controls",
-      "bytes": 7417,
-      "adler32": "e5ea9554"
+      "bytes": 7483,
+      "adler32": "070ba9d1"
     },
     {
       "id": "powerwatch",
       "name": "PowerWatch",
       "version": "1.1.0",
       "description": "Energy rates, warnings and time estimates",
-      "bytes": 4289,
-      "adler32": "ea9c7b29"
+      "bytes": 4355,
+      "adler32": "52e48fa6"
     },
     {
       "id": "projects",
@@ -70,8 +70,8 @@
       "name": "Cateroids",
       "version": "1.1.1",
       "description": "Correct playfield resizing",
-      "bytes": 8284,
-      "adler32": "8b42890b"
+      "bytes": 8302,
+      "adler32": "f7cb8e63"
     },
     {
       "id": "catdairy",
@@ -86,8 +86,8 @@
       "name": "CatMusic",
       "version": "0.2.0",
       "description": "Saved queues, settings and playlists",
-      "bytes": 20406,
-      "adler32": "b9fe4217"
+      "bytes": 20591,
+      "adler32": "8fbf8301"
     },
     {
       "id": "catcontrol",

@@ -182,13 +182,14 @@ local function enqueue(first)
   searchStatus="Added "..#a.." track(s)"; status="Queued "..#a.." track(s)"
 end
 local function favourite()
+  local previousCount=#saved
   local t=page==1 and current or chosen(); if not t then return end
   for _,v in ipairs(tracks(t)) do
     local exists=false
     for _,old in ipairs(saved) do if tostring(old.id)==tostring(v.id) then exists=true; break end end
     if not exists then saved[#saved+1]={id=v.id,name=title(v),artist=artist(v)} end
   end
-  if saveSaved() then status="Saved favourite(s)"; searchStatus="Saved favourite(s)" else status="Could not save favourites" end
+  if saveSaved() then status="Saved favourite(s)"; searchStatus="Saved favourite(s)" else while #saved>previousCount do table.remove(saved) end; status="Could not save favourites" end
 end
 local naming=false
 local ignoreNameChar=false
@@ -281,7 +282,7 @@ local function draw()
     label(2,H-1,page==2 and "S search | Enter play" or page==3 and "L save | [ ] reorder" or "Enter play | D remove",C.gray)
   end
   line(H,C.gray); label(2,H,sessionError and "Session save failed" or "1-4 tabs  Q quit",sessionError and C.orange or C.white,C.gray)
-  if naming then line(H-1,C.gray); label(1,H-1,"Name: "..playlistName,C.white,C.gray) end
+  if naming then line(H-1,C.gray); label(1,H-1,"Name: "..playlistName:sub(-math.max(1,W-6)),C.white,C.gray); term.setCursorPos(math.min(W,7+#playlistName),H-1); term.setCursorBlink(true) end
   if editing then term.setBackgroundColor(C.gray); term.setTextColor(C.white); term.setCursorPos(math.min(W,2+#query:sub(-math.max(1,W-3))),3); term.setCursorBlink(true) end
   term.redirect(parent); canvas.setVisible(true); canvas.setVisible(false)
 end

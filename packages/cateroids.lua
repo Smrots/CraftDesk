@@ -222,6 +222,8 @@ local function layout()
    resize(ship)
    for _,list in ipairs({rocks,shots,particles}) do for _,p in ipairs(list) do resize(p) end end
   end
+ else
+  tw,th=w,h
  end
  return true
 end

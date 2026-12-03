@@ -54,7 +54,10 @@ end
 local function draw()
   local w,h=parent.getSize()
   if not canvas then canvas=window.create(parent,1,1,w,h,false)
-  else canvas.setVisible(false); canvas.reposition(1,1,w,h) end
+  else
+    canvas.setVisible(false)
+    local cw,ch=canvas.getSize(); if cw~=w or ch~=h then canvas.reposition(1,1,w,h) end
+  end
   t=canvas; t.setBackgroundColor(C.black); t.clear(); t.setCursorBlink(false)
   put(1,1,string.rep(' ',w),C.white,C.gray); put(1,1,'PowerWatch v1.1',C.cyan,C.gray)
   put(1,2,devices..' devices | '..errors..' errors',C.lightGray)
