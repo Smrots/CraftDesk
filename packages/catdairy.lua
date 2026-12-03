@@ -1,10 +1,13 @@
--- CatDairy 1.0 | CC:Tweaked / Pantry for Blockheads
+-- CatDairy 1.1 | CC:Tweaked / Pantry for Blockheads
 -- First run: face the Artisan Press. Cow is left of press, barrel opposite.
 local CHEESE = "pantryforblockheads:cheese"
 local BUCKET = "minecraft:bucket"
 local MILK = "minecraft:milk_bucket"
 local CONFIG = ".catdairy-press"
 local direction, total = 0, 0
+local waitLimit=tonumber((...)) or 120
+if waitLimit<10 or waitLimit>3600 or waitLimit~=waitLimit then error('Timeout must be 10-3600 seconds',0) end
+local lastProgress=os.clock()
 local started = os.clock()
 local pressID, barrelID
 
@@ -13,7 +16,7 @@ local function status(msg, tint)
     term.clear()
     term.setCursorPos(1, 1)
     term.setTextColor(colors.yellow)
-    print("CATDAIRY v1.0")
+    print("CATDAIRY v1.1")
     term.setTextColor(colors.gray)
     print("Autonomous cheese production")
     print("")
@@ -123,6 +126,7 @@ local function storeCheese()
         turtle.drop(before)
         local moved = before - turtle.getItemCount(slot)
         total = total + moved
+        if moved>0 then lastProgress=os.clock() end
         if moved == 0 then
             status("Barrel full or blocked. Waiting...", colors.orange)
             sleep(5)
@@ -160,6 +164,7 @@ local function main()
             end
         elseif hasMilk or (not next(items) and not findItem(BUCKET) and not findItem(MILK)) then
             status("Waiting for cheese...", colors.cyan)
+            if os.clock()-lastProgress>waitLimit then status("No output: inspect press or bucket",colors.orange) end
             sleep(2)
         elseif not next(items) then
             local slot = findItem(MILK)
@@ -186,6 +191,7 @@ local function main()
                 else
                     -- Some presses hide their input during processing.
                     -- Wait for visible output before submitting more milk.
+                    local submitted=os.clock()
                     while true do
                         local contents = inventory()
                         local ready, busy = false, false
@@ -194,7 +200,9 @@ local function main()
                             if item.name == CHEESE then ready = true end
                         end
                         if ready and not busy then break end
-                        status("Waiting for cheese...", colors.cyan)
+                        if os.clock()-submitted>waitLimit then
+                            status("Press timeout: inspect; still waiting", colors.orange)
+                        else status("Waiting for cheese...", colors.cyan) end
                         sleep(2)
                     end
                 end

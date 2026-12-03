@@ -1,5 +1,5 @@
 # CraftDesk
-A Lua desktop for CC: Tweaked Advanced Computers. Repository release: CraftDesk 0.3.0 and Repository 1.0.0.
+A Lua desktop for CC: Tweaked Advanced Computers. Repository release: CraftDesk 0.4.0 and Repository 1.0.1.
 
 ## Install on an existing CraftDesk computer
 In CraftOS (exit CraftDesk first), run:
@@ -19,7 +19,7 @@ Each download is checked against catalogue byte size and Adler-32 and compiled w
 
 Most CraftDesk applications are designed for compatible CC:Tweaked installations, but some need particular peripherals, server permissions or external services.
 
-### CatDairy 1.0.0 — mod-specific automation
+### CatDairy 1.1.0 — mod-specific automation
 
 - **Tested modpack:** FTB Evolution 2 (live multiplayer server).
 - **Required mods:** CC:Tweaked and Pantry for Blockheads.
@@ -33,3 +33,12 @@ No movement fuel is required. To start on boot, run CatDairy from the turtle's `
 Maintain the existing paths and update `repository.json` for every change. `python3 generate_catalogue.py` recalculates byte counts and checksums; edit version and description manually first. Commit the source and catalogue together. Do not commit personal saves or settings.
 
 The original core and installer were validated using Lua 5.4 syntax checks and a simulated installer filesystem/HTTP source. CC:Tweaked's runtime differs from standard Lua; live compatibility depends on the package and installation. CatDairy and CatMusic 0.1.1 have been reported working in-game on FTB Evolution 2.
+
+## December refinements
+- Waypoints: edit, search, optional GPS (requires working CC GPS hosts), and recoverable saves; the dimension is still entered manually.
+- StockWatch: T toggles combined/per-device view, F filters item IDs, +/- adjusts refresh seconds. Totals count each visible inventory; overlapping storage interfaces can double-count.
+- PowerWatch: successive stored-energy samples show estimated net FE/s and time to full/empty, assuming a constant rate.
+- Projects: G switches or creates a named project group; existing tasks migrate to General, E edits a task.
+- CatMusic: saves session queue, current track, volume and repeat mode locally. L on Queue saves the current track and queued tracks as a timestamp-named playlist in Saved; [ and ] reorder queued tracks. Playback resumes from the beginning, not a saved timestamp. Requires a speaker, HTTP and the existing third-party conversion endpoint (no user-hosted companion required). The external service may become unavailable.
+- CatDairy: optional timeout argument in seconds (default 120); reports a stalled press without submitting extra milk or abandoning a potentially processing batch.
+- Repository: Recover means a previous copy exists but the installed file is missing. Use B to restore; refresh after manual file edits.
