@@ -74,6 +74,8 @@ local function main()
  draw()
  while true do
   local e,a,b,c=os.pullEventRaw()
+  if e=="key" and (a==keys.a or a==keys.n) then e="ignored"
+  elseif e=="char" and (a:lower()=="a" or a:lower()=="n") then e="key"; a=keys[a:lower()]; b=false end
   local side=sides[selected]
   if e=="terminate" or (e=="key" and (a==keys.q or a==keys.escape)) then break end
   if e=="timer" then

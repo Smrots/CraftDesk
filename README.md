@@ -36,10 +36,10 @@ The original core and installer were validated using Lua 5.4 syntax checks and a
 
 ## December refinements
 - Waypoints: edit, search, optional GPS (requires working CC GPS hosts), and recoverable saves; the dimension is still entered manually.
-- StockWatch: T toggles combined/per-device view, F filters item IDs, +/- adjusts refresh seconds. Totals count each visible inventory; overlapping storage interfaces can double-count.
+- StockWatch: T toggles combined/per-device view, F filters item IDs, L labels a peripheral, M sets a low-stock threshold, +/- adjusts refresh seconds. Settings persist locally. Totals count each visible inventory; overlapping storage interfaces can double-count.
 - PowerWatch: successive stored-energy samples show estimated net FE/s and time to full/empty, assuming a constant rate.
 - Projects: G switches or creates a named project group; existing tasks migrate to General, E edits a task.
-- CatMusic: saves session queue, current track, volume and repeat mode locally. L on Queue saves the current track and queued tracks as a timestamp-named playlist in Saved; [ and ] reorder queued tracks. Playback resumes from the beginning, not a saved timestamp. Requires a speaker, HTTP and the existing third-party conversion endpoint (no user-hosted companion required). The external service may become unavailable.
+- CatMusic: saves session queue, current track, volume and repeat mode locally. L on Queue saves the current track and queued tracks as a named playlist (blank name uses an in-game timestamp) in Saved; [ and ] reorder queued tracks. Playback resumes from the beginning, not a saved timestamp. Requires a speaker, HTTP and the existing third-party conversion endpoint (no user-hosted companion required). The external service may become unavailable.
 - CatDairy: optional timeout argument in seconds (default 120); reports a stalled press without submitting extra milk or abandoning a potentially processing batch.
 - Repository: Recover means a previous copy exists but the installed file is missing. Use B to restore; refresh after manual file edits.
 
@@ -51,3 +51,5 @@ The original core and installer were validated using Lua 5.4 syntax checks and a
 - CatInvaders: keyboard-operated retro shooter with waves, destructible shields, lives, local high score and buffered rows. Minimum 30x18 display. A change to valid playfield dimensions restarts the game.
 
 All five new packages require only CC:Tweaked and an appropriate colour terminal; CatLink needs a modem and CatCraft needs accessible inventory peripherals for stock scanning. No additional mods or external services are required.
+
+Run `python3 verify_catalogue.py` with Lua 5.4 installed to check the package catalogue and Lua syntax before publishing. This is not a substitute for CC:Tweaked runtime tests.

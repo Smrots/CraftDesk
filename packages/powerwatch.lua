@@ -1,6 +1,8 @@
 -- CraftDesk package: PowerWatch v1.1
 -- Read-only dashboard. Q/Esc returns to CraftDesk.
-local t=term.current()
+local parent=term.current()
+local t=parent
+local canvas
 local C=colors
 local rows,offset,devices,errors={},1,0,0
 local history={}
@@ -50,7 +52,10 @@ local function put(x,y,s,fg,bg)
   t.write(tostring(s):sub(1,w-x+1))
 end
 local function draw()
-  local w,h=t.getSize(); t.setBackgroundColor(C.black); t.clear(); t.setCursorBlink(false)
+  local w,h=parent.getSize()
+  if not canvas then canvas=window.create(parent,1,1,w,h,false)
+  else canvas.setVisible(false); canvas.reposition(1,1,w,h) end
+  t=canvas; t.setBackgroundColor(C.black); t.clear(); t.setCursorBlink(false)
   put(1,1,string.rep(' ',w),C.white,C.gray); put(1,1,'PowerWatch v1.1',C.cyan,C.gray)
   put(1,2,devices..' devices | '..errors..' errors',C.lightGray)
   local page=math.max(1,h-4)
@@ -62,6 +67,7 @@ local function draw()
   end
   put(1,h-1,#rows>0 and ('Rows '..offset..'-'..math.min(#rows,offset+page-1)..'/'..#rows) or 'Connect a compatible device',C.lightGray)
   put(1,h,'Q:Exit R:Scan Up/Dn:Scroll',C.cyan,C.gray)
+  canvas.setVisible(true); canvas.setVisible(false); t=parent
 end
 scan(); draw()
 local timer=os.startTimer(3)

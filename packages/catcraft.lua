@@ -101,6 +101,8 @@ scan()
 while true do
  draw()
  local e,a,b,c=os.pullEventRaw()
+  if e=="key" and (a==keys.a or a==keys.e or a==keys.d) then e="ignored"
+  elseif e=="char" and (a:lower()=="a" or a:lower()=="e" or a:lower()=="d") then e="key"; a=keys[a:lower()]; b=false end
  if e=="terminate" or (e=="key" and (a==keys.q or a==keys.escape)) then return end
  if e=="key" then
   if a==keys.up then selected=selected-1 elseif a==keys.down then selected=selected+1

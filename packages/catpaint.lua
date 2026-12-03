@@ -112,6 +112,8 @@ end
 while true do
  draw()
  local e,a,b,c=os.pullEventRaw()
+  if e=="key" and (a==keys.c or a==keys.n or a==keys.s or a==keys.o or a==keys.q) then e="ignored"
+  elseif e=="char" and (a:lower()=="c" or a:lower()=="n" or a:lower()=="s" or a:lower()=="o" or a:lower()=="q") then e="key"; a=keys[a:lower()]; b=false end
  if e=="terminate" or (e=="key" and (a==keys.q or a==keys.escape)) then if discard() then return end
  elseif e=="key" then
   if a==keys.left then cx=math.max(1,cx-1) elseif a==keys.right then cx=math.min(artW,cx+1)

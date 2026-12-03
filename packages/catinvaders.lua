@@ -48,8 +48,8 @@ local function tick()
  end
  for i=#bombs,1,-1 do
   local b=bombs[i]; b.y=b.y+1; local hit=hitShield(b.x,b.y)
-  if not hit and b.y==H-1 and math.abs(b.x-player)<=1 then
-   lives=lives-1; hit=true; if lives<=0 then dead=true; saveBest() end
+  if not hit and not dead and b.y==H-1 and math.abs(b.x-player)<=1 then
+   lives=lives-1; hit=true; if lives<=0 then lives=0; dead=true; saveBest() end
   end
   if hit or b.y>=H then table.remove(bombs,i) end
  end

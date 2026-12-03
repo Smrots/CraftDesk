@@ -37,17 +37,17 @@
       "id": "stockwatch",
       "name": "StockWatch",
       "version": "1.1.0",
-      "description": "Combined totals, filtering and scan controls",
-      "bytes": 4651,
-      "adler32": "f2720145"
+      "description": "Totals, filters, stock alerts, labels and refresh controls",
+      "bytes": 7417,
+      "adler32": "e5ea9554"
     },
     {
       "id": "powerwatch",
       "name": "PowerWatch",
       "version": "1.1.0",
       "description": "Energy rates, warnings and time estimates",
-      "bytes": 4050,
-      "adler32": "925c2739"
+      "bytes": 4289,
+      "adler32": "ea9c7b29"
     },
     {
       "id": "projects",
@@ -86,32 +86,32 @@
       "name": "CatMusic",
       "version": "0.2.0",
       "description": "Saved queues, settings and playlists",
-      "bytes": 19346,
-      "adler32": "9151de09"
+      "bytes": 20406,
+      "adler32": "b9fe4217"
     },
     {
       "id": "catcontrol",
       "name": "CatControl",
       "version": "1.0.0",
       "description": "Local redstone dashboard, analog and pulses",
-      "bytes": 4388,
-      "adler32": "b143ba56"
+      "bytes": 4551,
+      "adler32": "5961ecef"
     },
     {
       "id": "catcraft",
       "name": "CatCraft",
       "version": "1.0.0",
       "description": "Material checklist and inventory comparison",
-      "bytes": 5143,
-      "adler32": "ded7b0a8"
+      "bytes": 5337,
+      "adler32": "6b73ecd1"
     },
     {
       "id": "catpaint",
       "name": "CatPaint",
       "version": "1.0.0",
       "description": "16-colour NFP pixel editor",
-      "bytes": 5523,
-      "adler32": "4c16059e"
+      "bytes": 5779,
+      "adler32": "b451556f"
     },
     {
       "id": "catlink",
@@ -126,8 +126,8 @@
       "name": "CatInvaders",
       "version": "1.0.0",
       "description": "Retro arcade shooter with buffered rows",
-      "bytes": 5114,
-      "adler32": "9de87ffb"
+      "bytes": 5136,
+      "adler32": "5eb38758"
     }
   ]
 }
