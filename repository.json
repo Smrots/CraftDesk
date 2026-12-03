@@ -116,10 +116,10 @@
     {
       "id": "catlink",
       "name": "CatLink",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Direct unencrypted Rednet messaging",
-      "bytes": 4026,
-      "adler32": "b48b2fa7"
+      "bytes": 5232,
+      "adler32": "6428b43a"
     },
     {
       "id": "catinvaders",
