@@ -1,4 +1,4 @@
--- CatCraft 1.0.0 - material requirements and inventory comparison.
+-- CatCraft 1.0.1 - material requirements and inventory comparison.
 local function save(path,value)
  local ok,why=pcall(function()
   if not fs.exists("/craftdesk-data") then fs.makeDir("/craftdesk-data") end
@@ -78,7 +78,7 @@ local function draw()
   local have=available[v.id] or 0; local missing=math.max(0,v.count-have)
   local y=2*j; local bg=i==selected and C.gray or C.black
   put(1,y,string.rep(" ",w),C.white,bg); put(1,y,v.id,C.white,bg)
-  put(1,y+1,have.."/"..v.count.." need "..missing.." ("..math.floor(missing/64).."s+"..missing%64..")",missing==0 and C.lime or C.yellow,bg)
+  put(1,y+1,have.."/"..v.count.." need "..missing.." ("..math.floor(missing/64).."s+"..(missing % 64)..")",missing==0 and C.lime or C.yellow,bg)
  end
  if #data==0 then put(1,3,"No materials. Press A to add.",C.lightGray) end
  put(1,h-3,status,C.lightGray)

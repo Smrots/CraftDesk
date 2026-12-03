@@ -100,10 +100,10 @@
     {
       "id": "catcraft",
       "name": "CatCraft",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "Material checklist and inventory comparison",
-      "bytes": 5337,
-      "adler32": "6b73ecd1"
+      "bytes": 5341,
+      "adler32": "76c3ed63"
     },
     {
       "id": "catpaint",
