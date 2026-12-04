@@ -128,6 +128,14 @@
       "description": "Retro arcade shooter with buffered rows",
       "bytes": 5136,
       "adler32": "5eb38758"
+    },
+    {
+      "id": "storage",
+      "name": "CraftDesk Storage",
+      "version": "1.0.0",
+      "description": "Encrypted read-only inventory server/client; search and essence totals",
+      "bytes": 38578,
+      "adler32": "fca6b4a6"
     }
   ]
 }

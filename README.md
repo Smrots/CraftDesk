@@ -55,3 +55,9 @@ All five new packages require only CC:Tweaked and an appropriate colour terminal
 Run `python3 verify_catalogue.py` with Lua 5.4 installed to check the package catalogue and Lua syntax before publishing. This is not a substitute for CC:Tweaked runtime tests.
 
 CatLink 1.0.1 opens in offline mode if no modem is available. Attach a modem or press R to retry discovery. Network errors are displayed without exiting the application.
+
+## CraftDesk Storage 1.0.0
+
+A read-only inventory server and graphical wireless client. Install **CraftDesk Storage** on both computers via the repository; launch Storage from the desktop or run `/craftdesk-apps/storage`. Pair devices with unique random keys, then run the server and client from the setup menu. Existing development pairings are retained. Basic operation requires CC:Tweaked-compatible inventories and modems; optional essence recipes target Mystical Agriculture in FTB Evolution 2. Sophisticated Storage stack upgrades were tested in-game. The custom encryption protocol is experimental and unaudited; no external runtime service is required.
+
+See the [Storage installation guide, security limitations and changelog](storage/README.md). For maintainer changes to Storage, run `python3 storage/build_package.py` before regenerating the catalogue.
